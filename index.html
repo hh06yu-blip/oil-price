@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>油耗计算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            color: #1d1d1f;
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            color: #86868b;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        input {
+            flex: 1;
+            padding: 16px 20px;
+            font-size: 17px;
+            border: 2px solid #e5e5ea;
+            border-radius: 14px;
+            background: #f2f2f7;
+            color: #1d1d1f;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .get-oil-btn {
+            padding: 16px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #007aff;
+            background: #f2f2f7;
+            border: 2px solid #e5e5ea;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .get-oil-btn:hover {
+            background: #007aff;
+            color: #fff;
+            border-color: #007aff;
+        }
+
+        .oil-price-list {
+            margin-top: 12px;
+            background: #f2f2f7;
+            border-radius: 14px;
+            overflow: hidden;
+            max-height: 0;
+            transition: max-height 0.4s ease-out;
+        }
+
+        .oil-price-list.show {
+            max-height: 300px;
+        }
+
+        .oil-price-item {
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            border-bottom: 1px solid #e5e5ea;
+        }
+
+        .oil-price-item:last-child {
+            border-bottom: none;
+        }
+
+        .oil-price-item:hover {
+            background: #e5e5ea;
+        }
+
+        .oil-type {
+            font-weight: 600;
+            color: #1d1d1f;
+        }
+
+        .oil-price {
+            color: #007aff;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        input:focus {
+            border-color: #007aff;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .result-container {
+            background: linear-gradient(135deg, #007aff 0%, #5856d6 100%);
+            border-radius: 18px;
+            padding: 30px;
+            margin: 30px 0;
+            text-align: center;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .result-label {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            color: #fff;
+            font-size: 42px;
+            font-weight: 700;
+        }
+
+        button {
+            width: 100%;
+            padding: 18px;
+            font-size: 17px;
+            font-weight: 600;
+            color: #fff;
+            background: linear-gradient(135deg, #007aff 0%, #5856d6 100%);
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 122, 255, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 24px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .result-value {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>油耗计算器</h1>
+        
+        <div class="input-group">
+            <label for="distance">行驶路程 (公里)</label>
+            <input type="number" id="distance" placeholder="请输入行驶公里数" oninput="calculateCost()">
+        </div>
+
+        <div class="input-group">
+            <label for="price">当前油价 (元/升)</label>
+            <div class="input-wrapper">
+                <input type="number" id="price" placeholder="请输入油价" step="0.01" oninput="calculateCost()">
+                <button class="get-oil-btn" onclick="toggleOilPriceList()">油价</button>
+            </div>
+            <div class="oil-price-list" id="oilPriceList">
+                <div class="oil-price-item" onclick="selectOilPrice(8.73)">
+                    <span class="oil-type">92号汽油</span>
+                    <span class="oil-price">¥8.73</span>
+                </div>
+                <div class="oil-price-item" onclick="selectOilPrice(9.34)">
+                    <span class="oil-type">95号汽油</span>
+                    <span class="oil-price">¥9.34</span>
+                </div>
+                <div class="oil-price-item" onclick="selectOilPrice(10.98)">
+                    <span class="oil-type">98号汽油</span>
+                    <span class="oil-price">¥10.98</span>
+                </div>
+                <div class="oil-price-item" onclick="selectOilPrice(8.40)">
+                    <span class="oil-type">0号柴油</span>
+                    <span class="oil-price">¥8.40</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label for="consumption">百公里油耗 (升)</label>
+            <input type="number" id="consumption" placeholder="请输入百公里油耗" step="0.1" oninput="calculateCost()">
+        </div>
+
+        <div class="result-container" id="resultContainer" style="display: none;">
+            <div class="result-label">预计费用</div>
+            <div class="result-value" id="resultValue">¥0.00</div>
+        </div>
+
+        <button onclick="calculateCost()">计算费用</button>
+    </div>
+
+    <script>
+        // 计算行驶费用的主函数
+        function calculateCost() {
+            // 获取输入的行驶公里数，并转换为浮点数
+            const distance = parseFloat(document.getElementById('distance').value);
+            // 获取输入的油价，并转换为浮点数
+            const price = parseFloat(document.getElementById('price').value);
+            // 获取输入的百公里油耗，并转换为浮点数
+            const consumption = parseFloat(document.getElementById('consumption').value);
+            
+            // 获取结果显示容器元素
+            const resultContainer = document.getElementById('resultContainer');
+            // 获取结果数值显示元素
+            const resultValue = document.getElementById('resultValue');
+
+            // 检查所有输入值是否都有效（不为空或NaN）
+            if (distance && price && consumption) {
+                // 计算费用公式：(公里数 / 100) × 百公里油耗 × 油价
+                const cost = (distance / 100) * consumption * price;
+                // 将计算结果格式化为保留两位小数，并添加货币符号显示
+                resultValue.textContent = '¥' + cost.toFixed(2);
+                // 显示结果容器
+                resultContainer.style.display = 'block';
+                // 重置动画，先移除动画属性
+                resultContainer.style.animation = 'none';
+                // 触发重排，使动画重置生效（强制浏览器重新计算元素位置）
+                resultContainer.offsetHeight;
+                // 重新应用淡入动画
+                resultContainer.style.animation = 'fadeIn 0.5s ease-out';
+            }
+        }
+
+        // 切换油价列表显示/隐藏
+        function toggleOilPriceList() {
+            const oilPriceList = document.getElementById('oilPriceList');
+            // 切换show类来控制显示/隐藏
+            oilPriceList.classList.toggle('show');
+        }
+
+        // 选择油价并填入输入框
+        function selectOilPrice(price) {
+            // 获取油价输入框元素
+            const priceInput = document.getElementById('price');
+            // 将选中的油价填入输入框
+            priceInput.value = price;
+            // 隐藏油价列表
+            const oilPriceList = document.getElementById('oilPriceList');
+            oilPriceList.classList.remove('show');
+            // 触发费用计算
+            calculateCost();
+        }
+
+        // ==================== 预留真实API接入接口 ====================
+        // 如果需要接入真实API，可以取消下面代码的注释，并配置API Key
+        /*
+        // 湖北地区油价数据（模拟数据，基于2026-05-09更新）
+        const hubeiOilPrices = {
+            '92号汽油': 8.73,
+            '95号汽油': 9.34,
+            '98号汽油': 10.98,
+            '0号柴油': 8.40
+        };
+
+        // 从API获取实时油价（示例代码）
+        async function fetchRealOilPrice() {
+            // 方式1：使用天行数据API（需要注册获取API Key）
+            // API文档：https://www.tianapi.com/apiview/104
+            const apiKey = '你的API_Key'; // 请替换为你的API Key
+            const apiUrl = `https://apis.tianapi.com/oilprice/index?key=${apiKey}&prov=湖北`;
+            
+            try {
+                const response = await fetch(apiUrl);
+                const data = await response.json();
+                if (data.code === 200) {
+                    // 更新油价列表数据
+                    updateOilPriceList(data.result);
+                }
+            } catch (error) {
+                console.log('获取油价失败，使用本地数据');
+            }
+            
+            // 方式2：使用免费API
+            // const apiUrl = 'https://v2.xxapi.cn/api/oilPrice';
+        }
+
+        // 更新油价列表
+        function updateOilPriceList(data) {
+            const oilPriceList = document.getElementById('oilPriceList');
+            oilPriceList.innerHTML = `
+                <div class="oil-price-item" onclick="selectOilPrice(${data.p92})">
+                    <span class="oil-type">92号汽油</span>
+                    <span class="oil-price">¥${data.p92}</span>
+                </div>
+                <div class="oil-price-item" onclick="selectOilPrice(${data.p95})">
+                    <span class="oil-type">95号汽油</span>
+                    <span class="oil-price">¥${data.p95}</span>
+                </div>
+                <div class="oil-price-item" onclick="selectOilPrice(${data.p98})">
+                    <span class="oil-type">98号汽油</span>
+                    <span class="oil-price">¥${data.p98}</span>
+                </div>
+                <div class="oil-price-item" onclick="selectOilPrice(${data.p0})">
+                    <span class="oil-type">0号柴油</span>
+                    <span class="oil-price">¥${data.p0}</span>
+                </div>
+            `;
+        }
+        */
+    </script>
+</body>
+</html>
